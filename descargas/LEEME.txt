@@ -1,0 +1,3 @@
+Esta carpeta solo se usa para ver la página en tu ordenador.
+En GitHub, los botones de descarga llevan a la sección «Releases»,
+donde GitHub publica solo Facturacion.exe (Windows) y los .zip para Mac.

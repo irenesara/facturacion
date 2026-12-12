@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Facturación · Programa de facturas para autónomos</title>
+<meta name="description" content="Programa gratuito para Windows y Mac: facturas, ingresos con IVA desglosado, gastos leídos desde PDF y hoja de cuentas trimestral.">
+<style>
+  :root {
+    --tinta: #1A365D;
+    --tinta-suave: #2C5282;
+    --texto: #2D3748;
+    --gris: #718096;
+    --fondo: #FAF8F4;
+    --papel: #FFFFFF;
+    --linea: #E2DED6;
+    --acento: #B7791F;
+    --verde: #2F855A;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    color: var(--texto);
+    background: var(--fondo);
+    line-height: 1.6;
+  }
+  .envoltura { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  header.portada {
+    padding: 72px 0 56px;
+    border-bottom: 1px solid var(--linea);
+  }
+  .etiqueta {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--acento);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.1;
+    color: var(--tinta);
+    margin: 0 0 18px;
+  }
+  .entradilla { font-size: 19px; max-width: 640px; margin: 0 0 32px; }
+
+  .descarga {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--tinta);
+    color: #fff;
+    text-decoration: none;
+    padding: 16px 28px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    transition: background .15s, transform .15s;
+  }
+  .descarga:hover { background: var(--tinta-suave); transform: translateY(-1px); }
+  .descarga:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+  .descarga svg { width: 22px; height: 22px; }
+  .nota-descarga { font-size: 14px; color: var(--gris); margin-top: 12px; }
+  .botones { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .descarga.secundaria { background: var(--papel); color: var(--tinta); border: 2px solid var(--tinta); }
+  .descarga.secundaria:hover { background: #EEF2F7; }
+  .nota-descarga a { color: var(--tinta-suave); }
+
+  section { padding: 56px 0; border-bottom: 1px solid var(--linea); }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    font-size: 30px;
+    color: var(--tinta);
+    margin: 0 0 28px;
+  }
+
+  .funciones {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+  }
+  .funcion {
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    padding: 22px;
+  }
+  .funcion h3 { margin: 0 0 8px; font-size: 17px; color: var(--tinta); }
+  .funcion p { margin: 0; font-size: 15px; }
+
+  .capturas { display: grid; gap: 36px; }
+  figure { margin: 0; }
+  figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 1px solid var(--linea);
+    box-shadow: 0 10px 30px rgba(26, 54, 93, .10);
+    background: #fff;
+  }
+  figure.estrecha img { max-width: 640px; }
+  figcaption { font-size: 15px; color: var(--gris); margin-top: 10px; }
+
+  ol.pasos { padding-left: 22px; margin: 0; }
+  ol.pasos li { margin-bottom: 12px; }
+  code {
+    background: #EDEAE3;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: .92em;
+  }
+
+  .uso {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .uso .paso {
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .uso h3 { margin: 0 0 10px; font-size: 17px; color: var(--tinta); }
+  .uso .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--tinta); color: #fff; font-size: 14px; font-weight: 600;
+    margin-right: 8px; vertical-align: 1px;
+  }
+  .uso ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .uso li { margin-bottom: 6px; }
+  .uso li:last-child { margin-bottom: 0; }
+
+  .aviso {
+    background: #FFFAF0;
+    border: 1px solid #F6E05E;
+    border-left: 5px solid var(--acento);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .aviso h3 { margin: 0 0 8px; color: #744210; font-size: 17px; }
+  .aviso p { margin: 0 0 8px; }
+  .aviso p:last-child { margin-bottom: 0; }
+
+  footer { padding: 32px 0 48px; font-size: 14px; color: var(--gris); }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="envoltura">
+    <span class="etiqueta">Programa gratuito para Windows y Mac</span>
+    <h1>Facturación</h1>
+    <p class="entradilla">
+      Haz tus facturas, guarda tus gastos y ten las cuentas del trimestre a la vista,
+      con el IVA separado por tipos. Pensado para autónomos que quieren algo sencillo.
+    </p>
+    <div class="botones">
+      <a class="descarga" id="btn-windows" data-archivo="Facturacion.exe" href="#descargas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Descargar para Windows
+      </a>
+      <a class="descarga secundaria" id="btn-mac" data-archivo="Facturacion-Mac-AppleSilicon.zip" href="#descargas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Descargar para Mac
+      </a>
+    </div>
+    <p class="nota-descarga">
+      Windows 10 y 11 · Mac con chip Apple (M1, M2, M3, M4…) ·
+      ¿Tu Mac tiene procesador Intel? <a id="btn-mac-intel" data-archivo="Facturacion-Mac-Intel.zip" href="#descargas">Descarga esta versión</a>.
+      No hace falta instalar nada más.
+    </p>
+  </div>
+</header>
+
+<section>
+  <div class="envoltura">
+    <h2>Qué puedes hacer</h2>
+    <div class="funciones">
+      <div class="funcion">
+        <h3>Facturas en PDF</h3>
+        <p>Con tus datos, tu logotipo, IVA y retención de IRPF. Numeración correlativa que puedes ajustar si vienes de otro programa.</p>
+      </div>
+      <div class="funcion">
+        <h3>Ingresos con el IVA separado</h3>
+        <p>Todas tus facturas en una lista, con la suma de la base y la cuota de IVA de cada tipo (21 %, 10 %, 4 %).</p>
+      </div>
+      <div class="funcion">
+        <h3>Gastos leídos desde el PDF</h3>
+        <p>Sube la factura de un proveedor y el programa rellena fecha, proveedor, NIF, importes y categoría. Tú solo revisas.</p>
+      </div>
+      <div class="funcion">
+        <h3>Hoja de cuentas</h3>
+        <p>Ingresos, gastos, beneficio e IVA a ingresar por mes y trimestre. Se exporta a Excel para tu gestoría.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="envoltura">
+    <h2>Así se ve</h2>
+    <div class="capturas">
+      <figure>
+        <img src="img/ingresos.png" alt="Pestaña Ingresos con la lista de facturas y el total con el IVA separado por tipos" loading="lazy" width="1020" height="752">
+        <figcaption>Ingresos: todas las facturas y, abajo, el IVA desglosado por tipos.</figcaption>
+      </figure>
+      <figure class="estrecha">
+        <img src="img/lectura-pdf.png" alt="Ficha de un gasto rellenada automáticamente a partir de un PDF" loading="lazy" width="640" height="620">
+        <figcaption>Al subir el PDF de un gasto, los datos se rellenan solos.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/cuentas.png" alt="Pestaña Cuentas con ingresos, gastos, beneficio e IVA por meses y trimestres" loading="lazy" width="1020" height="752">
+        <figcaption>Cuentas: el resumen del año, mes a mes y por trimestres.</figcaption>
+      </figure>
+      <figure>
+        <img src="img/gastos.png" alt="Pestaña Gastos con la lista de gastos y sus totales" loading="lazy" width="1020" height="752">
+        <figcaption>Gastos: cada factura recibida con su archivo guardado y ordenado por años.</figcaption>
+      </figure>
+    </div>
+    <p class="nota-descarga">Las capturas muestran datos inventados.</p>
+  </div>
+</section>
+
+<section id="descargas">
+  <div class="envoltura">
+    <h2>Cómo empezar</h2>
+    <div class="uso">
+      <div class="paso">
+        <h3>En Windows</h3>
+        <ol class="pasos">
+          <li>Descarga <code>Facturacion.exe</code> y guárdalo donde quieras (por ejemplo, en el Escritorio).</li>
+          <li>Ábrelo con doble clic. La primera vez puede salir «Windows protegió su PC»: pulsa <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</li>
+        </ol>
+      </div>
+      <div class="paso">
+        <h3>En Mac</h3>
+        <ol class="pasos">
+          <li>Descarga el archivo <code>.zip</code> y ábrelo: aparecerá <code>Facturacion</code>. Arrástralo a la carpeta <strong>Aplicaciones</strong>.</li>
+          <li>Ábrelo. La primera vez el Mac dirá que no puede comprobar el desarrollador: pulsa <strong>Aceptar</strong>, ve a <strong>Ajustes del Sistema → Privacidad y seguridad</strong>, baja hasta el final y pulsa <strong>Abrir igualmente</strong>.</li>
+          <li>Si pregunta si puede acceder a la carpeta Documentos, pulsa <strong>Permitir</strong>.</li>
+        </ol>
+      </div>
+    </div>
+    <ol class="pasos" style="margin-top:24px">
+      <li>Al abrirlo por primera vez, rellena tus datos fiscales (nombre, NIF, dirección).</li>
+      <li>Tus datos se guardan en tu ordenador, en la carpeta <code>Documentos/Facturación</code>. No se envía nada a internet. Haz copias de seguridad de esa carpeta.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="envoltura">
+    <h2>Cómo se usa</h2>
+    <div class="uso">
+      <div class="paso">
+        <h3><span class="num">1</span>Hacer una factura</h3>
+        <ul>
+          <li>Pestaña <strong>Facturas</strong> → <strong>Nueva factura</strong>.</li>
+          <li>Escribe el nombre del cliente: si ya existe, se rellenan sus datos solos.</li>
+          <li>Añade las líneas (concepto, cantidad, precio, IVA). Los conceptos que uses se recuerdan para la próxima vez.</li>
+          <li>El <strong>Nº factura</strong> viene puesto; puedes cambiarlo si continúas una numeración anterior.</li>
+          <li><strong>Guardar borrador</strong> para seguir luego, o <strong>Emitir y generar PDF</strong>. Una factura emitida ya no se puede modificar.</li>
+          <li>Cuando te paguen, márcala como <strong>cobrada</strong>.</li>
+        </ul>
+      </div>
+      <div class="paso">
+        <h3><span class="num">2</span>Ver tus ingresos</h3>
+        <ul>
+          <li>Pestaña <strong>Ingresos</strong>: aparecen solas las facturas emitidas con el programa.</li>
+          <li>Las que hiciste fuera (antiguas o de otro programa) añádelas con <strong>Subir facturas emitidas PDF</strong> o <strong>Ingreso a mano</strong>.</li>
+          <li>Abajo tienes el total y el IVA separado por tipos. Filtra por trimestre para la declaración.</li>
+        </ul>
+      </div>
+      <div class="paso">
+        <h3><span class="num">3</span>Guardar tus gastos</h3>
+        <ul>
+          <li>Pestaña <strong>Gastos</strong> → <strong>Subir facturas PDF</strong> (puedes elegir varias a la vez).</li>
+          <li>El programa lee cada PDF y rellena los datos. Revísalos y pulsa <strong>Guardar gasto</strong>.</li>
+          <li>Para fotos de tickets o PDF escaneados, usa <strong>Gasto a mano</strong>: el archivo se guarda igual.</li>
+          <li>Los archivos quedan ordenados en <code>Documentos\Facturación\Gastos</code>.</li>
+        </ul>
+      </div>
+      <div class="paso">
+        <h3><span class="num">4</span>Revisar las cuentas</h3>
+        <ul>
+          <li>Pestaña <strong>Cuentas</strong>: ingresos, gastos, beneficio e IVA a ingresar, mes a mes y por trimestre.</li>
+          <li><strong>Exportar a Excel</strong> crea una hoja con el resumen y el detalle, lista para tu gestoría.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="envoltura">
+    <div class="aviso">
+      <h3>Antes de usarlo</h3>
+      <p>Este programa <strong>no está adaptado a VERI*FACTU</strong>, el sistema de facturación que Hacienda exigirá a los programas de facturación (según el calendario actual, a partir de octubre de 2028). Hasta entonces puede usarse como cualquier programa de facturación, pero a partir de esa fecha necesitarás un programa adaptado.</p>
+      <p>Los cálculos de IVA y beneficio son orientativos. Revísalos con tu gestoría antes de presentar impuestos.</p>
+      <p>Se ofrece gratis y tal cual, sin garantía. Cada persona es responsable de las facturas que emite.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="envoltura">
+    Facturación · Programa para autónomos · Hecho por Irene Soto
+  </div>
+</footer>
+
+<script>
+  // Los programas se publican en GitHub ("Releases"). Si la página está en
+  // usuario.github.io/repositorio, los enlaces apuntan a la última versión.
+  (function () {
+    var host = location.hostname, partes = location.pathname.split("/").filter(Boolean);
+    var base = null;
+    if (/\.github\.io$/.test(host)) {
+      var usuario = host.replace(/\.github\.io$/, "");
+      var repo = partes.length && partes[0] !== "index.html" ? partes[0] : usuario + ".github.io";
+      base = "https://github.com/" + usuario + "/" + repo + "/releases/latest/download/";
+    }
+    ["btn-windows", "btn-mac", "btn-mac-intel"].forEach(function (id) {
+      var a = document.getElementById(id);
+      if (!a) return;
+      a.href = base ? base + a.dataset.archivo : "descargas/" + a.dataset.archivo;
+    });
+  })();
+</script>
+</body>
+</html>
