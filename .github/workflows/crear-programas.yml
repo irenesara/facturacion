@@ -1,0 +1,94 @@
+# Fabrica el programa para Windows y para Mac y lo publica en "Releases".
+# Se ejecuta solo al subir cambios en la carpeta "programa", o a mano desde
+# la pestaña Actions -> "Crear programas" -> "Run workflow".
+name: Crear programas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "programa/**"
+      - ".github/workflows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  OPCIONES_PYINSTALLER: >-
+    --noconfirm --clean --windowed --name Facturacion
+    --paths app/_vendor
+    --collect-submodules reportlab --collect-data reportlab
+    --hidden-import PIL._tkinter_finder
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar herramientas
+        run: python -m pip install pyinstaller reportlab pillow
+      - name: Crear Facturacion.exe
+        working-directory: programa
+        run: python -m PyInstaller --onefile ${{ env.OPCIONES_PYINSTALLER }} main.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: programa/dist/Facturacion.exe
+
+  mac:
+    name: Mac (${{ matrix.tipo }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            tipo: Apple Silicon
+            archivo: Facturacion-Mac-AppleSilicon.zip
+          - runner: macos-15-intel
+            tipo: Intel
+            archivo: Facturacion-Mac-Intel.zip
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar herramientas
+        run: python -m pip install pyinstaller reportlab pillow
+      - name: Crear Facturacion.app
+        working-directory: programa
+        run: python -m PyInstaller --onedir --osx-bundle-identifier es.irenesoto.facturacion ${{ env.OPCIONES_PYINSTALLER }} main.py
+      - name: Comprimir
+        run: ditto -c -k --keepParent "programa/dist/Facturacion.app" "${{ matrix.archivo }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archivo }}
+          path: ${{ matrix.archivo }}
+
+  publicar:
+    name: Publicar descargas
+    needs: [windows, mac]
+    if: ${{ always() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: salida
+          merge-multiple: true
+      - name: Crear la versión en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: Facturación v1.${{ github.run_number }}
+          make_latest: true
+          body: |
+            Descargas:
+            - **Windows:** Facturacion.exe
+            - **Mac con chip Apple (M1, M2, M3, M4…):** Facturacion-Mac-AppleSilicon.zip
+            - **Mac con procesador Intel:** Facturacion-Mac-Intel.zip
+          files: salida/*
